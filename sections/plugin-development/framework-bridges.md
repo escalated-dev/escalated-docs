@@ -49,7 +49,7 @@ The Laravel bridge spawns the Node.js plugin runtime as a subprocess managed by 
 
 ### Installation
 
-The bridge ships with the Laravel package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](./getting-started.md#testing-your-plugin-locally) first, or SDK plugins stay disabled.
+The bridge ships with the Laravel package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](getting-started#testing-your-plugin-locally) first, or SDK plugins stay disabled.
 
 ### Configuration
 
@@ -109,7 +109,7 @@ The Django bridge spawns the Node.js runtime as a subprocess and manages it via 
 
 ### Installation
 
-The bridge ships with the Django package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](./getting-started.md#testing-your-plugin-locally) first, or SDK plugins stay disabled.
+The bridge ships with the Django package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](getting-started#testing-your-plugin-locally) first, or SDK plugins stay disabled.
 
 ### Configuration
 
@@ -157,7 +157,7 @@ AdonisJS is unique: plugins load **in-process** directly into the main applicati
 
 ### Installation
 
-The bridge ships with the AdonisJS package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](./getting-started.md#testing-your-plugin-locally) first, or SDK plugins stay disabled.
+The bridge ships with the AdonisJS package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](getting-started#testing-your-plugin-locally) first, or SDK plugins stay disabled.
 
 ### In-process mode
 
@@ -208,7 +208,7 @@ The Rails bridge spawns the Node.js plugin runtime and manages its lifecycle via
 
 ### Installation
 
-The bridge ships with the Rails package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](./getting-started.md#testing-your-plugin-locally) first, or SDK plugins stay disabled.
+The bridge ships with the Rails package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: [build it from source](getting-started#testing-your-plugin-locally) first, or SDK plugins stay disabled.
 
 ### Configuration
 
