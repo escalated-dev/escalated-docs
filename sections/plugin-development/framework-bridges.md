@@ -57,15 +57,16 @@ The bridge is on by default and starts the runtime once its script is there. The
 
 | Setting | `.env` variable | Default |
 |---|---|---|
+| `enabled` | `ESCALATED_PLUGINS_ENABLED` | `true` |
 | `sdk_enabled` | `ESCALATED_PLUGINS_SDK_ENABLED` | `true` |
 | `runtime_command` | `ESCALATED_PLUGINS_RUNTIME_COMMAND` | `node node_modules/@escalated-dev/plugin-runtime/build/bin/escalated-plugins.js` |
 | `runtime_cwd` | `ESCALATED_PLUGINS_RUNTIME_CWD` | the application's root folder |
 
-Set `ESCALATED_PLUGINS_RUNTIME_COMMAND` to the runtime you built. With `ESCALATED_PLUGINS_SDK_ENABLED=false` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
+Set `ESCALATED_PLUGINS_RUNTIME_COMMAND` to the runtime you built. `ESCALATED_PLUGINS_ENABLED=false` turns off all plugins, SDK plugins included. With only `ESCALATED_PLUGINS_SDK_ENABLED=false` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
 ### Event handling
 
-Every ticket event goes both to Laravel plugins and hooks and to the plugin runtime. The runtime is a long-lived Node.js process that the bridge starts on first use and restarts if it stops.
+The events in the [Hooks tab](?tab=hooks) go both to Laravel plugins and to active SDK plugins. The bridge starts the runtime when a request, job or command needs it, and it ends with that PHP process, so plugins must not keep state in memory between requests.
 
 Plugins send realtime messages with `ctx.broadcast.toChannel()`, `ctx.broadcast.toUser()` and `ctx.broadcast.toTicket()`, which the bridge passes to Laravel's `broadcast()` helper.
 
@@ -178,4 +179,4 @@ With `sdk_plugins_enabled` set to `false` the bridge does not start the runtime 
 
 ### Event handling
 
-Every ticket event goes both to Rails event handlers and to the plugin runtime. The runtime is a long-lived Node.js process that the bridge starts on first use and restarts if it stops.
+The events in the [Hooks tab](?tab=hooks) go both to Rails event handlers and to active SDK plugins. The bridge starts the runtime when the application boots, and restarts it if it stops.
