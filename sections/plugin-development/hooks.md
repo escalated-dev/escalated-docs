@@ -90,7 +90,7 @@ Custom hooks must be namespaced with the plugin name prefix (e.g., `jira.*`, `sl
 
 ### Action hooks
 
-Every ticket event carries the ticket's fields at the top level and again under `ticket`: `id`, `reference`, `subject` (also as `title`), `description`, `status`, `priority`, `channel`, `ticket_type`, `department_id`, `assigned_to`, `requester_id`, `contact_id`, `metadata`, `created_at` and `updated_at`. The table lists what an event adds.
+Every ticket event in this table carries the ticket's fields at the top level and again under `ticket`: `id`, `reference`, `subject` (also as `title`), `description`, `status`, `priority`, `channel`, `ticket_type`, `department_id`, `assigned_to`, `requester_id`, `contact_id`, `metadata`, `created_at` and `updated_at`. The table lists what an event adds.
 
 | Hook | Also contains | Description |
 |------|-----------|-------------|

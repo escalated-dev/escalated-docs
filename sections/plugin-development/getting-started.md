@@ -61,10 +61,10 @@ export default definePlugin({
 
   actions: {
     'ticket.created': async (event, ctx) => {
-      const settings = await ctx.config.all()
-      if (!settings.api_key) return
       const ticket = event as { id: number | string; title: string }
       ctx.log.info('New ticket', { id: ticket.id, title: ticket.title })
+      const settings = await ctx.config.all()
+      if (!settings.api_key) return
       // Call your external service here...
     },
   },
@@ -138,7 +138,7 @@ Restart the runtime after each change. Laravel also caches the list of plugins f
 php artisan cache:forget escalated.plugin_bridge.manifests
 ```
 
-If the admin Plugins page lists the plugin as inactive, activate it there.
+If the admin Plugins page lists the plugin as inactive, activate it there. Then create a ticket: the example plugin writes "New ticket" to the log.
 
 To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
 
