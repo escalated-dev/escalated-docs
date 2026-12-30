@@ -12,6 +12,24 @@ For TypeScript projects (recommended), also install the TypeScript compiler:
 npm install -D typescript
 ```
 
+The runtime loads plugins as ES modules. Set `"type": "module"` and `"main": "dist/index.js"` in `package.json`, and compile with this `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true
+  },
+  "include": ["src"]
+}
+```
+
+Build with `npx tsc`.
+
 ## Create your first plugin
 
 All plugins are defined with `definePlugin()`. Create `src/index.ts`:
@@ -109,15 +127,15 @@ The settings of the other frameworks are on the [Framework Bridges tab](?tab=fra
 
 In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there.
 
-`main` in the plugin's `package.json` must name the compiled file, for example `dist/index.js`. The runtime skips a plugin whose entry file it cannot find.
+The runtime skips a plugin when the file `main` names does not exist or is not an ES module.
 
-Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear the cache there after adding a local one:
+Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear that entry after adding a local one:
 
 ```bash
-php artisan cache:clear
+php artisan cache:forget escalated.plugin_bridge.manifests
 ```
 
-Then activate the plugin on the admin Plugins page. Its hooks run only while it is active.
+If the admin Plugins page lists the plugin as inactive, activate it there.
 
 To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
 

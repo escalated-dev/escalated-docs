@@ -82,6 +82,8 @@ The Django bridge spawns the Node.js runtime as a subprocess and manages it via 
 
 The bridge ships with the Django package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
 
+This runtime needs a release newer than v0.8.7. v0.8.7 and earlier start it but load none of its plugins.
+
 ### Configuration
 
 The bridge is off by default. Turn it on in the `ESCALATED` setting and point it at the runtime you built:
@@ -160,6 +162,8 @@ The Rails bridge spawns the Node.js plugin runtime and manages its lifecycle via
 ### Installation
 
 The bridge ships with the Rails package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
+
+This runtime needs a release newer than v0.7.20. v0.7.20 and earlier start it but load none of its plugins.
 
 ### Configuration
 
