@@ -9,18 +9,19 @@ Actions are event handlers that run when something happens in Escalated. They ar
 ```typescript
 actions: {
   'ticket.created': async (event, ctx) => {
-    const settings = await ctx.config.all()
+    const ticket = event as { title: string }
     await ctx.http.post('https://example.com/notify', {
-      json: { text: `New ticket: ${event.title}` },
+      json: { text: `New ticket: ${ticket.title}` },
     })
   },
   'ticket.assigned': async (event, ctx) => {
-    ctx.log.info('Ticket assigned', { ticketId: event.id, agentId: event.agent_id })
+    const ticket = event as { id: number; agent_id: number }
+    ctx.log.info('Ticket assigned', { ticketId: ticket.id, agentId: ticket.agent_id })
   },
 },
 ```
 
-In TypeScript, `event` and the value a filter receives have the type `unknown`. Cast them to the fields you use, for example `const ticket = event as { id: number; title: string }`.
+In TypeScript, `event` and the value a filter receives have the type `unknown`. Cast them to the fields you use, as these examples do.
 
 **Default timeout:** 30 seconds. If an action handler exceeds this, a warning is logged and the handler is abandoned.
 
@@ -32,7 +33,7 @@ Filters intercept data as it flows through Escalated and must return a (possibly
 filters: {
   // Shorthand — priority defaults to 10
   'notification.channels': (channels, ctx) => [
-    ...channels,
+    ...(channels as object[]),
     { id: 'slack', name: 'Slack', icon: 'slack', enabled: true },
   ],
 
@@ -40,7 +41,7 @@ filters: {
   'ticket.actions': {
     priority: 5,
     handler: (actions, ctx) => [
-      ...actions,
+      ...(actions as object[]),
       { id: 'create-jira', label: 'Create Jira Issue', icon: 'jira' },
     ],
   },
@@ -67,16 +68,18 @@ Plugins can emit custom actions that other plugins listen to, enabling cross-plu
 // In the Jira plugin — emit a custom action after creating an issue
 actions: {
   'ticket.created': async (event, ctx) => {
-    const issue = await createJiraIssue(event)
+    const ticket = event as { id: number; title: string }
+    const issue = await createJiraIssue(ticket)
     // Emit a custom action — other plugins can listen
-    await ctx.emit('jira.issue.created', { ticketId: event.id, issueKey: issue.key })
+    await ctx.emit('jira.issue.created', { ticketId: ticket.id, issueKey: issue.key })
   },
 },
 
 // In the Slack plugin — listen to Jira's custom action
 actions: {
   'jira.issue.created': async (event, ctx) => {
-    await postToSlack(`Jira issue ${event.issueKey} linked to ticket ${event.ticketId}`)
+    const link = event as { ticketId: number; issueKey: string }
+    await postToSlack(`Jira issue ${link.issueKey} linked to ticket ${link.ticketId}`)
   },
 },
 ```

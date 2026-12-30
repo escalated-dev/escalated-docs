@@ -28,8 +28,6 @@ Build the plugin as an ES module. Set `"type": "module"` and `"main": "dist/inde
 }
 ```
 
-Build with `npx tsc`.
-
 ## Create your first plugin
 
 All plugins are defined with `definePlugin()`. Create `src/index.ts`:
@@ -72,6 +70,8 @@ export default definePlugin({
   },
 })
 ```
+
+Build it with `npx tsc`.
 
 ## Config fields
 
@@ -127,6 +127,8 @@ ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/dev-folder
 The settings of the other frameworks are on the [Framework Bridges tab](?tab=framework-bridges).
 
 In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there.
+
+AdonisJS does not use the runtime. It loads plugins from the application's `node_modules` only: folders named `escalated-plugin-*`, and `plugin-*` inside `@escalated-dev`. Name your package `escalated-plugin-my-plugin` and run `npm install /path/to/my-plugin` in the application.
 
 The runtime skips a plugin when the file `main` names does not exist or its default export is not the result of `definePlugin()`.
 
