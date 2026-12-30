@@ -98,7 +98,7 @@ ESCALATED = {
 }
 ```
 
-With `SDK_ENABLED` set to `False` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
+It also needs `PLUGINS_ENABLED`, which is on by default. With either set to `False` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
 ---
 
@@ -163,7 +163,7 @@ The Rails bridge spawns the Node.js plugin runtime and manages its lifecycle via
 
 The bridge ships with the Rails package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
 
-This runtime needs a release newer than v0.7.20. v0.7.20 and earlier start it but load none of its plugins.
+This runtime needs a release newer than v0.7.20. v0.7.7 to v0.7.20 start it but load none of its plugins. In v0.7.6 and earlier event handlers run, even for inactive plugins, but nothing else a plugin adds works.
 
 ### Configuration
 

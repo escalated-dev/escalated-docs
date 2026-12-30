@@ -15,7 +15,7 @@ actions: {
     })
   },
   'ticket.assigned': async (event, ctx) => {
-    const ticket = event as { id: number; agent_id: number }
+    const ticket = event as { id: number | string; agent_id: number | string }
     ctx.log.info('Ticket assigned', { ticketId: ticket.id, agentId: ticket.agent_id })
   },
 },
@@ -68,7 +68,7 @@ Plugins can emit custom actions that other plugins listen to, enabling cross-plu
 // In the Jira plugin — emit a custom action after creating an issue
 actions: {
   'ticket.created': async (event, ctx) => {
-    const ticket = event as { id: number; title: string }
+    const ticket = event as { id: number | string; title: string }
     const issue = await createJiraIssue(ticket)
     // Emit a custom action — other plugins can listen
     await ctx.emit('jira.issue.created', { ticketId: ticket.id, issueKey: issue.key })
@@ -78,7 +78,7 @@ actions: {
 // In the Slack plugin — listen to Jira's custom action
 actions: {
   'jira.issue.created': async (event, ctx) => {
-    const link = event as { ticketId: number; issueKey: string }
+    const link = event as { ticketId: number | string; issueKey: string }
     await postToSlack(`Jira issue ${link.issueKey} linked to ticket ${link.ticketId}`)
   },
 },
