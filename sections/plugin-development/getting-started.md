@@ -96,19 +96,21 @@ npm ci
 npm run build
 ```
 
-Run your plugin against a local Escalated instance by pointing the bridge at your development directory. For Laravel:
+Run your plugin against a local Escalated instance by pointing the bridge at the runtime you built. For Laravel:
 
 ```bash
 # In your Laravel .env
-ESCALATED_PLUGIN_PATH=/path/to/your/plugin-project/node_modules
+ESCALATED_PLUGINS_RUNTIME_COMMAND="node /path/to/escalated-plugin-runtime/build/bin/escalated-plugins.js"
+# The folder whose node_modules holds your plugins. The application's root by default.
+ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/your/plugin-project
 ```
 
-The runtime loads all packages matching `@escalated-dev/plugin-*` from the configured path. During development you can symlink your plugin into a local `node_modules` directory and the runtime will pick it up on next restart.
+The settings of the other frameworks are on the [Framework Bridges tab](?tab=framework-bridges).
 
-To run the plugin in isolation and inspect JSON-RPC messages:
+The runtime loads all packages matching `@escalated-dev/plugin-*` from that `node_modules` folder. During development you can symlink your plugin into it, and the runtime picks it up on the next restart.
+
+To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
 
 ```bash
-npx @escalated-dev/plugin-runtime --dev --verbose
+node build/bin/escalated-plugins.js /path/to/your/plugin-project
 ```
-
-The `--dev` flag enables source maps and detailed error output. The `--verbose` flag logs every JSON-RPC message to stderr.
