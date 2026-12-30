@@ -95,7 +95,7 @@ Every ticket event in this table carries the ticket's fields at the top level an
 | Hook | Also contains | Description |
 |------|-----------|-------------|
 | `ticket.created` | | New ticket submitted |
-| `ticket.updated` | | Ticket fields changed |
+| `ticket.updated` | `changes` with the new values (Django only) | Ticket fields changed |
 | `ticket.assigned` | `agent_id` | Agent assigned or reassigned |
 | `ticket.unassigned` | `previous_agent_id` | Assignment removed |
 | `ticket.status_changed` | `old_status`, `new_status` | Status transition |

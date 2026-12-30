@@ -132,7 +132,7 @@ AdonisJS does not use the runtime. It loads plugins from the application's `node
 
 The runtime skips a plugin when the file `main` names does not exist or its default export is not the result of `definePlugin()`.
 
-Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear that entry after adding a local one:
+Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear that entry after adding a local one or changing its pages, endpoints or webhooks:
 
 ```bash
 php artisan cache:forget escalated.plugin_bridge.manifests

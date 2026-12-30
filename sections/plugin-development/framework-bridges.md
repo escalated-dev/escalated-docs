@@ -98,7 +98,7 @@ ESCALATED = {
 }
 ```
 
-It also needs `PLUGINS_ENABLED`, which is on by default. With either set to `False` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
+It also needs `PLUGINS_ENABLED`, which is on by default. To turn SDK plugins off, set `SDK_ENABLED` to `False`: the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
 ---
 
