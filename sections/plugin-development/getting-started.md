@@ -12,7 +12,7 @@ For TypeScript projects (recommended), also install the TypeScript compiler:
 npm install -D typescript
 ```
 
-The runtime loads plugins as ES modules. Set `"type": "module"` and `"main": "dist/index.js"` in `package.json`, and compile with this `tsconfig.json`:
+Build the plugin as an ES module. Set `"type": "module"` and `"main": "dist/index.js"` in `package.json`, and compile with this `tsconfig.json`:
 
 ```json
 {
@@ -65,7 +65,8 @@ export default definePlugin({
     'ticket.created': async (event, ctx) => {
       const settings = await ctx.config.all()
       if (!settings.api_key) return
-      ctx.log.info('New ticket', { id: event.id, title: event.title })
+      const ticket = event as { id: number | string; title: string }
+      ctx.log.info('New ticket', { id: ticket.id, title: ticket.title })
       // Call your external service here...
     },
   },
@@ -127,7 +128,7 @@ The settings of the other frameworks are on the [Framework Bridges tab](?tab=fra
 
 In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there.
 
-The runtime skips a plugin when the file `main` names does not exist or is not an ES module.
+The runtime skips a plugin when the file `main` names does not exist or its default export is not the result of `definePlugin()`.
 
 Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear that entry after adding a local one:
 

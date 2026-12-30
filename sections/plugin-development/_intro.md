@@ -55,8 +55,9 @@ export default definePlugin({
 
   actions: {
     'ticket.created': async (event, ctx) => {
+      const ticket = event as { id: number | string; title: string }
       const { greeting } = await ctx.config.all()
-      ctx.log.info(`${greeting ?? 'Hello'}: new ticket #${event.id} — ${event.title}`)
+      ctx.log.info(`${greeting ?? 'Hello'}: new ticket #${ticket.id}: ${ticket.title}`)
     },
   },
 })

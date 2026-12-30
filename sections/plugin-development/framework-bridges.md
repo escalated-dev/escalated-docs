@@ -82,7 +82,7 @@ The Django bridge spawns the Node.js runtime as a subprocess and manages it via 
 
 The bridge ships with the Django package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
 
-This runtime needs a release newer than v0.8.7. v0.8.7 and earlier start it but load none of its plugins.
+This runtime needs a release newer than v0.8.7. v0.8.7 and earlier cannot read its list of plugins: their pages, endpoints, webhooks and scheduled jobs do not work, and event handlers run even for inactive plugins.
 
 ### Configuration
 

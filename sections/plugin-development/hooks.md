@@ -20,6 +20,8 @@ actions: {
 },
 ```
 
+In TypeScript, `event` and the value a filter receives have the type `unknown`. Cast them to the fields you use, for example `const ticket = event as { id: number; title: string }`.
+
 **Default timeout:** 30 seconds. If an action handler exceeds this, a warning is logged and the handler is abandoned.
 
 ## Filters
