@@ -101,16 +101,16 @@ Run your plugin against a local Escalated instance by pointing the bridge at the
 ```bash
 # In your Laravel .env
 ESCALATED_PLUGINS_RUNTIME_COMMAND="node /path/to/escalated-plugin-runtime/build/bin/escalated-plugins.js"
-# The folder whose node_modules holds your plugins. The application's root by default.
-ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/your/plugin-project
+# The folder the runtime looks for plugins in. The application's root by default.
+ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/dev-folder
 ```
 
 The settings of the other frameworks are on the [Framework Bridges tab](?tab=framework-bridges).
 
-The runtime loads all packages matching `@escalated-dev/plugin-*` from that `node_modules` folder. During development you can symlink your plugin into it, and the runtime picks it up on the next restart.
+In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there. It picks up changes on the next restart.
 
 To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
 
 ```bash
-node build/bin/escalated-plugins.js /path/to/your/plugin-project
+node build/bin/escalated-plugins.js /path/to/dev-folder
 ```

@@ -94,7 +94,8 @@ Custom hooks must be namespaced with the plugin name prefix (e.g., `jira.*`, `sl
 | `ticket.resolved` | `{ id, resolved_at }` | Ticket marked resolved |
 | `ticket.closed` | `{ id, closed_at }` | Ticket closed |
 | `ticket.reopened` | `{ id }` | Ticket moved back to active state |
-| `reply.created` | `{ id, ticket_id, author_id, body, is_private }` | Reply or internal note added |
+| `reply.created` | `{ id, ticket_id, author_id, body, is_private }` | Public reply added |
+| `note.created` | `{ id, ticket_id, author_id, body, is_private }` | Internal note added (Laravel and Rails) |
 | `ticket.escalated` | `{ id, rule_id }` | Ticket escalated by automation rule |
 | `sla.warning` | `{ ticket_id, policy_id, deadline }` | Ticket approaching SLA deadline |
 | `sla.breached` | `{ ticket_id, policy_id, breached_at }` | SLA deadline missed |
