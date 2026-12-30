@@ -43,16 +43,13 @@ Configuration values are stored as JSON and accessed in plugins via `ctx.config.
 
 ## Laravel Bridge
 
-**Package:** `escalated/plugin-bridge` (Composer)
+**Package:** part of `escalated-dev/escalated-laravel`
 
 The Laravel bridge spawns the Node.js plugin runtime as a subprocess managed by the service container. It communicates with the runtime via JSON-RPC over stdio.
 
 ### Installation
 
-```bash
-composer require escalated/plugin-bridge
-php artisan vendor:publish --provider="Escalated\PluginBridge\PluginBridgeServiceProvider"
-```
+The bridge ships with the Laravel package. There is no separate package to install.
 
 ### Configuration
 
@@ -106,25 +103,13 @@ Event::listen(TicketCreated::class, function ($event) {
 
 ## Django Bridge
 
-**Package:** `escalated-plugin-bridge` (PyPI)
+**Package:** part of `escalated-django`
 
 The Django bridge spawns the Node.js runtime as a subprocess and manages it via the Django application lifecycle.
 
 ### Installation
 
-```bash
-pip install escalated-plugin-bridge
-```
-
-Add to `INSTALLED_APPS` in `settings.py`:
-
-```python
-INSTALLED_APPS = [
-    # ...
-    'escalated',
-    'escalated_plugin_bridge',
-]
-```
+The bridge ships with the Django package. There is no separate package to install.
 
 ### Configuration
 
@@ -166,27 +151,13 @@ ESCALATED_PLUGIN_PATH=/path/to/node_modules
 
 ## AdonisJS Bridge
 
-**Package:** `@escalated-dev/plugin-bridge` (npm)
+**Package:** part of `@escalated-dev/escalated-adonis`
 
 AdonisJS is unique: plugins load **in-process** directly into the main application. No subprocess, no JSON-RPC, no interprocess overhead.
 
 ### Installation
 
-```bash
-npm install @escalated-dev/plugin-bridge
-```
-
-Register the provider in `start/app.ts`:
-
-```typescript
-import { configure } from '@adonisjs/core/app'
-
-export const plugins = await configure({
-  providers: [
-    () => import('@escalated-dev/plugin-bridge/providers/plugin_provider'),
-  ],
-})
-```
+The bridge ships with the AdonisJS package. There is no separate package to install.
 
 ### In-process mode
 
@@ -231,15 +202,13 @@ Plugin behavior is guaranteed identical across all modes — the context contrac
 
 ## Rails Bridge
 
-**Package:** `escalated-plugin-bridge` (RubyGems)
+**Package:** part of `escalated`
 
 The Rails bridge spawns the Node.js plugin runtime and manages its lifecycle via Rails initializers and job queue integration.
 
 ### Installation
 
-```bash
-bundle add escalated-plugin-bridge
-```
+The bridge ships with the Rails package. There is no separate package to install.
 
 ### Configuration
 

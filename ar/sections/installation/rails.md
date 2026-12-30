@@ -1,7 +1,15 @@
 ## 1. إضافة الجوهرة
 
+```ruby
+# Gemfile
+gem "escalated-locale", git: "https://github.com/escalated-dev/escalated-locale.git",
+                        glob: "packages/rubygems/escalated-locale.gemspec",
+                        ref: "613c3dfac6b5c9671492659397c7086d81eaeb17"
+gem "escalated", git: "https://github.com/escalated-dev/escalated-rails.git", tag: "v0.7.20"
+```
+
 ```bash
-$ bundle add escalated
+$ bundle install
 ```
 
 ## 2. تشغيل المُثبِّت
