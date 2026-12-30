@@ -107,7 +107,17 @@ ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/dev-folder
 
 The settings of the other frameworks are on the [Framework Bridges tab](?tab=framework-bridges).
 
-In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there. It picks up changes on the next restart.
+In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there.
+
+`main` in the plugin's `package.json` must name the compiled file, for example `dist/index.js`. The runtime skips a plugin whose entry file it cannot find.
+
+Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear the cache there after adding a local one:
+
+```bash
+php artisan cache:clear
+```
+
+Then activate the plugin on the admin Plugins page. Its hooks run only while it is active.
 
 To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
 

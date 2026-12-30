@@ -144,8 +144,10 @@ await ctx.tickets.update(123, { status: 'resolved' })
 ```typescript
 const reply = await ctx.replies.find(456)
 const replies = await ctx.replies.query({ ticket_id: 123 })
-await ctx.replies.create({ ticket_id: 123, body: 'Thanks for reaching out!', is_internal: false })
+await ctx.replies.create({ ticket_id: 123, body: 'Thanks for reaching out!' })
 ```
+
+The reply is public. For an internal note, add `is_internal: true`. The SDK's `Reply` type does not list that field yet, so TypeScript needs a cast: `{ ticket_id: 123, body: 'Checked the logs', is_internal: true } as Partial<Reply>`.
 
 ### ctx.contacts
 
