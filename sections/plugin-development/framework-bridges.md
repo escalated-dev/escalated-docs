@@ -43,150 +43,74 @@ Configuration values are stored as JSON and accessed in plugins via `ctx.config.
 
 ## Laravel Bridge
 
-**Package:** `escalated/plugin-bridge` (Composer)
+**Package:** part of `escalated-dev/escalated-laravel`
 
 The Laravel bridge spawns the Node.js plugin runtime as a subprocess managed by the service container. It communicates with the runtime via JSON-RPC over stdio.
 
 ### Installation
 
-```bash
-composer require escalated/plugin-bridge
-php artisan vendor:publish --provider="Escalated\PluginBridge\PluginBridgeServiceProvider"
-```
+The bridge ships with the Laravel package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
 
 ### Configuration
 
-Configuration is set in `config/escalated.php`:
+The bridge is on by default and starts the runtime once its script is there. These are its settings in `config/escalated.php`, under `plugins`:
 
-```php
-'plugins' => [
-    // Path where npm packages are installed
-    'path' => env('ESCALATED_PLUGIN_PATH', base_path('node_modules')),
+| Setting | `.env` variable | Default |
+|---|---|---|
+| `enabled` | `ESCALATED_PLUGINS_ENABLED` | `true` |
+| `sdk_enabled` | `ESCALATED_PLUGINS_SDK_ENABLED` | `true` |
+| `runtime_command` | `ESCALATED_PLUGINS_RUNTIME_COMMAND` | `node node_modules/@escalated-dev/plugin-runtime/build/bin/escalated-plugins.js` |
+| `runtime_cwd` | `ESCALATED_PLUGINS_RUNTIME_CWD` | the application's root folder |
 
-    // Enable or disable plugin support
-    'enabled' => env('ESCALATED_PLUGINS_ENABLED', true),
+Set `ESCALATED_PLUGINS_RUNTIME_COMMAND` to the runtime you built. `ESCALATED_PLUGINS_ENABLED=false` turns off all plugins, SDK plugins included. With only `ESCALATED_PLUGINS_SDK_ENABLED=false` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
-    // Node.js executable (useful if not in PATH)
-    'node_binary' => env('ESCALATED_NODE_BIN', 'node'),
+### Event handling
 
-    // Plugin runtime log level
-    'log_level' => env('ESCALATED_PLUGIN_LOG_LEVEL', 'info'),
-],
-```
+The events in the [Hooks tab](?tab=hooks) go both to Laravel plugins and to active SDK plugins. The bridge starts the runtime when a request, job or command needs it, and it ends with that PHP process, so plugins must not keep state in memory between requests.
 
-### Enabling plugins
-
-Set in your `.env`:
-
-```bash
-ESCALATED_PLUGINS_ENABLED=true
-ESCALATED_PLUGIN_PATH=/path/to/node_modules
-```
-
-If `ESCALATED_PLUGINS_ENABLED=false`, the bridge won't spawn the runtime and all plugin hooks are skipped — useful for testing or disabling plugins without uninstalling them.
-
-### Dual dispatch
-
-The Laravel bridge implements **dual dispatch**: when a plugin emits an action (e.g., `ctx.broadcast('ticket.created')`), the bridge both:
-
-1. **Broadcasts to active connections** via Laravel's `broadcast()` helper (WebSocket, Server-Sent Events)
-2. **Queues job** to Escalated's job queue for persistence and reliable delivery
-
-This ensures UI updates are immediate (real-time) while background tasks are resilient.
-
-```php
-// In your Laravel event listener
-Event::listen(TicketCreated::class, function ($event) {
-    // Bridge automatically broadcasts to plugin subscribers
-    // and queues any plugin actions
-});
-```
+Plugins send realtime messages with `ctx.broadcast.toChannel()`, `ctx.broadcast.toUser()` and `ctx.broadcast.toTicket()`, which the bridge passes to Laravel's `broadcast()` helper.
 
 ---
 
 ## Django Bridge
 
-**Package:** `escalated-plugin-bridge` (PyPI)
+**Package:** part of `escalated-django`
 
 The Django bridge spawns the Node.js runtime as a subprocess and manages it via the Django application lifecycle.
 
 ### Installation
 
-```bash
-pip install escalated-plugin-bridge
-```
+The bridge ships with the Django package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
 
-Add to `INSTALLED_APPS` in `settings.py`:
-
-```python
-INSTALLED_APPS = [
-    # ...
-    'escalated',
-    'escalated_plugin_bridge',
-]
-```
+This runtime needs a release newer than v0.8.7. v0.8.7 and earlier cannot read its list of plugins: their pages, endpoints, webhooks and scheduled jobs do not work, and event handlers run even for inactive plugins.
 
 ### Configuration
 
-Configuration is set in `settings.py`:
-
-```python
-ESCALATED_PLUGINS = {
-    'enabled': os.environ.get('ESCALATED_PLUGINS_ENABLED', True),
-
-    # Path where npm packages are installed
-    'path': os.environ.get('ESCALATED_PLUGIN_PATH', os.path.join(BASE_DIR, 'node_modules')),
-
-    # Node.js executable
-    'node_binary': os.environ.get('ESCALATED_NODE_BIN', 'node'),
-
-    # Plugin runtime log level
-    'log_level': os.environ.get('ESCALATED_PLUGIN_LOG_LEVEL', 'info'),
-}
-```
-
-### SDK_ENABLED setting
-
-The `SDK_ENABLED` flag controls whether the bridge spawns the runtime:
+The bridge is off by default. Turn it on in the `ESCALATED` setting and point it at the runtime you built:
 
 ```python
 # settings.py
-ESCALATED_PLUGINS['enabled'] = True  # Enable plugins
+ESCALATED = {
+    # ... your other settings
+    "SDK_ENABLED": True,
+    "RUNTIME_COMMAND": "node /path/to/escalated-plugin-runtime/build/bin/escalated-plugins.js",
+    "RUNTIME_CWD": BASE_DIR,  # working directory of the runtime, BASE_DIR by default
+}
 ```
 
-When disabled, plugin hooks are skipped but configured plugins remain in the database — useful for temporary deactivation.
-
-```bash
-# .env
-ESCALATED_PLUGINS_ENABLED=true
-ESCALATED_PLUGIN_PATH=/path/to/node_modules
-```
+It also needs `PLUGINS_ENABLED`, which is on by default. To turn SDK plugins off, set `SDK_ENABLED` to `False`: the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
 ---
 
 ## AdonisJS Bridge
 
-**Package:** `@escalated-dev/plugin-bridge` (npm)
+**Package:** part of `@escalated-dev/escalated-adonis`
 
 AdonisJS is unique: plugins load **in-process** directly into the main application. No subprocess, no JSON-RPC, no interprocess overhead.
 
 ### Installation
 
-```bash
-npm install @escalated-dev/plugin-bridge
-```
-
-Register the provider in `start/app.ts`:
-
-```typescript
-import { configure } from '@adonisjs/core/app'
-
-export const plugins = await configure({
-  providers: [
-    () => import('@escalated-dev/plugin-bridge/providers/plugin_provider'),
-  ],
-})
-```
+The bridge ships with the AdonisJS package. There is no separate package to install, and it needs no separate runtime: plugins load in the same process.
 
 ### In-process mode
 
@@ -231,65 +155,32 @@ Plugin behavior is guaranteed identical across all modes — the context contrac
 
 ## Rails Bridge
 
-**Package:** `escalated-plugin-bridge` (RubyGems)
+**Package:** part of `escalated`
 
 The Rails bridge spawns the Node.js plugin runtime and manages its lifecycle via Rails initializers and job queue integration.
 
 ### Installation
 
-```bash
-bundle add escalated-plugin-bridge
-```
+The bridge ships with the Rails package. There is no separate bridge package to install. The Node.js plugin runtime it starts is separate: build it from source as described under "Testing your plugin locally" on the [Getting Started tab](?tab=getting-started) first, or SDK plugins stay disabled.
+
+This runtime needs a release newer than v0.7.20. SDK plugins do not work as described here in v0.7.20 and earlier.
 
 ### Configuration
 
-Configuration is set in `config/escalated.yml` or via environment variables:
+The bridge is off by default. Turn it on in the initializer and point it at the runtime you built:
 
 ```ruby
 # config/initializers/escalated.rb
-Escalated::PluginBridge.configure do |config|
-  # Path where npm packages are installed
-  config.plugin_path = ENV.fetch('ESCALATED_PLUGIN_PATH', Rails.root.join('node_modules').to_s)
-
-  # Enable or disable plugin support
-  config.enabled = ENV.fetch('ESCALATED_PLUGINS_ENABLED', true)
-
-  # Node.js executable
-  config.node_binary = ENV.fetch('ESCALATED_NODE_BIN', 'node')
-
-  # Plugin runtime log level
-  config.log_level = ENV.fetch('ESCALATED_PLUGIN_LOG_LEVEL', 'info')
+Escalated.configure do |config|
+  # ... your other settings
+  config.sdk_plugins_enabled = true
+  config.plugin_runtime_command = 'node /path/to/escalated-plugin-runtime/build/bin/escalated-plugins.js'
+  config.plugin_runtime_cwd = Rails.root.to_s # working directory of the runtime, Rails.root by default
 end
 ```
 
-### sdk_plugins_enabled setting
-
-The `sdk_plugins_enabled` setting controls whether the bridge spawns the runtime. When set to `false`, plugins are loaded from the database but the runtime is not spawned — useful for disabling plugins without removing them:
-
-```bash
-# .env
-ESCALATED_PLUGINS_ENABLED=true
-ESCALATED_PLUGIN_PATH=/path/to/node_modules
-```
-
-Or in code:
-
-```ruby
-Escalated::PluginBridge.configure do |config|
-  config.enabled = ENV['ESCALATED_PLUGINS_ENABLED'].present?
-end
-```
+With `sdk_plugins_enabled` set to `false` the bridge does not start the runtime and SDK plugins do not run, without being uninstalled.
 
 ### Event handling
 
-The Rails bridge uses Active Job to queue plugin actions and ensure reliable delivery:
-
-```ruby
-# In your Rails event
-EscalatedBus.publish('ticket.created', ticket_data)
-
-# Bridge queues this to ActiveJob, which persists to the job queue
-# and the runtime processes it asynchronously
-```
-
-Broadcasts are sent immediately via ActionCable, while durable actions go to the job queue.
+The events in the [Hooks tab](?tab=hooks) go both to Rails event handlers and to active SDK plugins. The bridge starts the runtime when the application boots, and restarts it if it stops.

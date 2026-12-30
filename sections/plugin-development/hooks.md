@@ -9,16 +9,19 @@ Actions are event handlers that run when something happens in Escalated. They ar
 ```typescript
 actions: {
   'ticket.created': async (event, ctx) => {
-    const settings = await ctx.config.all()
+    const ticket = event as { title: string }
     await ctx.http.post('https://example.com/notify', {
-      json: { text: `New ticket: ${event.title}` },
+      json: { text: `New ticket: ${ticket.title}` },
     })
   },
   'ticket.assigned': async (event, ctx) => {
-    ctx.log.info('Ticket assigned', { ticketId: event.id, agentId: event.assignee_id })
+    const ticket = event as { id: number | string; agent_id: number | string }
+    ctx.log.info('Ticket assigned', { ticketId: ticket.id, agentId: ticket.agent_id })
   },
 },
 ```
+
+In TypeScript, `event` and the value a filter receives have the type `unknown`. Cast them to the fields you use, as these examples do.
 
 **Default timeout:** 30 seconds. If an action handler exceeds this, a warning is logged and the handler is abandoned.
 
@@ -30,7 +33,7 @@ Filters intercept data as it flows through Escalated and must return a (possibly
 filters: {
   // Shorthand — priority defaults to 10
   'notification.channels': (channels, ctx) => [
-    ...channels,
+    ...(channels as object[]),
     { id: 'slack', name: 'Slack', icon: 'slack', enabled: true },
   ],
 
@@ -38,7 +41,7 @@ filters: {
   'ticket.actions': {
     priority: 5,
     handler: (actions, ctx) => [
-      ...actions,
+      ...(actions as object[]),
       { id: 'create-jira', label: 'Create Jira Issue', icon: 'jira' },
     ],
   },
@@ -65,16 +68,18 @@ Plugins can emit custom actions that other plugins listen to, enabling cross-plu
 // In the Jira plugin — emit a custom action after creating an issue
 actions: {
   'ticket.created': async (event, ctx) => {
-    const issue = await createJiraIssue(event)
+    const ticket = event as { id: number | string; title: string }
+    const issue = await createJiraIssue(ticket)
     // Emit a custom action — other plugins can listen
-    await ctx.emit('jira.issue.created', { ticketId: event.id, issueKey: issue.key })
+    await ctx.emit('jira.issue.created', { ticketId: ticket.id, issueKey: issue.key })
   },
 },
 
 // In the Slack plugin — listen to Jira's custom action
 actions: {
   'jira.issue.created': async (event, ctx) => {
-    await postToSlack(`Jira issue ${event.issueKey} linked to ticket ${event.ticketId}`)
+    const link = event as { ticketId: number | string; issueKey: string }
+    await postToSlack(`Jira issue ${link.issueKey} linked to ticket ${link.ticketId}`)
   },
 },
 ```
@@ -85,19 +90,31 @@ Custom hooks must be namespaced with the plugin name prefix (e.g., `jira.*`, `sl
 
 ### Action hooks
 
-| Hook | Event data | Description |
+Every ticket event in this table carries the ticket's fields at the top level and again under `ticket`: `id`, `reference`, `subject` (also as `title`), `description`, `status`, `priority`, `channel`, `ticket_type`, `department_id`, `assigned_to`, `requester_id`, `contact_id`, `metadata`, `created_at` and `updated_at`. The table lists what an event adds.
+
+| Hook | Also contains | Description |
 |------|-----------|-------------|
-| `ticket.created` | `{ id, title, status, priority, contact_id, department_id }` | New ticket submitted |
-| `ticket.assigned` | `{ id, assignee_id, previous_assignee_id }` | Agent assigned or reassigned |
-| `ticket.status_changed` | `{ id, status, previous_status }` | Status transition |
-| `ticket.priority_changed` | `{ id, priority, previous_priority }` | Priority updated |
-| `ticket.resolved` | `{ id, resolved_at }` | Ticket marked resolved |
-| `ticket.closed` | `{ id, closed_at }` | Ticket closed |
-| `ticket.reopened` | `{ id }` | Ticket moved back to active state |
-| `reply.created` | `{ id, ticket_id, author_id, body, is_private }` | Reply or internal note added |
-| `ticket.escalated` | `{ id, rule_id }` | Ticket escalated by automation rule |
-| `sla.warning` | `{ ticket_id, policy_id, deadline }` | Ticket approaching SLA deadline |
-| `sla.breached` | `{ ticket_id, policy_id, breached_at }` | SLA deadline missed |
+| `ticket.created` | | New ticket submitted |
+| `ticket.updated` | `changes` with the new values (Django only) | Ticket fields changed |
+| `ticket.assigned` | `agent_id` | Agent assigned or reassigned |
+| `ticket.unassigned` | `previous_agent_id` | Assignment removed |
+| `ticket.status_changed` | `old_status`, `new_status` | Status transition |
+| `ticket.priority_changed` | `old_priority`, `new_priority` | Priority updated |
+| `ticket.department_changed` | `old_department_id`, `new_department_id` | Ticket moved to another department |
+| `ticket.tag_added`, `ticket.tag_removed` | `tag` with `id`, `name`, `slug` | Tag added or removed |
+| `ticket.resolved` | | Ticket marked resolved |
+| `ticket.closed` | | Ticket closed |
+| `ticket.reopened` | | Ticket moved back to active state |
+| `ticket.escalated` | `reason` (not on Rails) | Ticket escalated |
+| `sla.warning` | `type`, `minutes_remaining` (not on Rails) | Ticket approaching an SLA deadline |
+| `sla.breached` | `type` | SLA deadline missed |
+
+Reply events carry the reply's fields at the top level and again under `reply`: `id`, `ticket_id`, `body`, `type`, `is_internal`, `author_id`, `created_at` and `updated_at`. The ticket is under `ticket`.
+
+| Hook | Description |
+|------|-------------|
+| `reply.created` | Public reply added |
+| `note.created` | Internal note added |
 
 ### Filter hooks
 

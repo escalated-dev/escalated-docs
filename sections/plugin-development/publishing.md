@@ -26,6 +26,7 @@ Escalated plugins are standard npm packages. The recommended structure separates
 {
   "name": "@escalated-dev/plugin-slack",
   "version": "0.1.0",
+  "type": "module",
   "main": "dist/index.js",
   "exports": {
     ".": "./dist/index.js",
@@ -61,8 +62,8 @@ The default export of `src/index.ts` must be the `definePlugin()` call. This is 
 
 ```typescript
 import { definePlugin } from '@escalated-dev/plugin-sdk'
-import { SlackClient } from './client'
-import { handleTicketCreated } from './handlers'
+import { SlackClient } from './client.js'
+import { handleTicketCreated } from './handlers.js'
 
 export default definePlugin({
   name: 'slack',
@@ -129,8 +130,9 @@ Add a `tsconfig.json`:
 ```json
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "module": "CommonJS",
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,

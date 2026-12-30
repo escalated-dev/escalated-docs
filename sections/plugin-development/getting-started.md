@@ -12,6 +12,22 @@ For TypeScript projects (recommended), also install the TypeScript compiler:
 npm install -D typescript
 ```
 
+Build the plugin as an ES module. Set `"type": "module"` and `"main": "dist/index.js"` in `package.json`, and compile with this `tsconfig.json`:
+
+```json
+{
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist",
+    "strict": true
+  },
+  "include": ["src"]
+}
+```
+
 ## Create your first plugin
 
 All plugins are defined with `definePlugin()`. Create `src/index.ts`:
@@ -45,14 +61,17 @@ export default definePlugin({
 
   actions: {
     'ticket.created': async (event, ctx) => {
+      const ticket = event as { id: number | string; title: string }
+      ctx.log.info('New ticket', { id: ticket.id, title: ticket.title })
       const settings = await ctx.config.all()
       if (!settings.api_key) return
-      ctx.log.info('New ticket', { id: event.id, title: event.title })
       // Call your external service here...
     },
   },
 })
 ```
+
+Build it with `npx tsc`.
 
 ## Config fields
 
@@ -96,19 +115,33 @@ npm ci
 npm run build
 ```
 
-Run your plugin against a local Escalated instance by pointing the bridge at your development directory. For Laravel:
+Run your plugin against a local Escalated instance by pointing the bridge at the runtime you built. For Laravel:
 
 ```bash
 # In your Laravel .env
-ESCALATED_PLUGIN_PATH=/path/to/your/plugin-project/node_modules
+ESCALATED_PLUGINS_RUNTIME_COMMAND="node /path/to/escalated-plugin-runtime/build/bin/escalated-plugins.js"
+# The folder the runtime looks for plugins in. The application's root by default.
+ESCALATED_PLUGINS_RUNTIME_CWD=/path/to/dev-folder
 ```
 
-The runtime loads all packages matching `@escalated-dev/plugin-*` from the configured path. During development you can symlink your plugin into a local `node_modules` directory and the runtime will pick it up on next restart.
+The settings of the other frameworks are on the [Framework Bridges tab](?tab=framework-bridges).
 
-To run the plugin in isolation and inspect JSON-RPC messages:
+In that folder the runtime loads every plugin in `plugins/` and every installed `@escalated-dev/plugin-*` package in `node_modules`. Build your plugin and copy its folder, with `package.json`, the build output and `node_modules`, to `plugins/my-plugin`. The runtime does not follow symlinks there.
+
+AdonisJS does not use the runtime. It loads plugins from the application's `node_modules` only: folders named `escalated-plugin-*`, and `plugin-*` inside `@escalated-dev`. Name your package `escalated-plugin-my-plugin` and run `npm install /path/to/my-plugin` in the application.
+
+The runtime skips a plugin when the file `main` names does not exist or its default export is not the result of `definePlugin()`.
+
+Restart the runtime after each change. Laravel also caches the list of plugins for up to a day, so clear that entry after adding a local one or changing its pages, endpoints or webhooks:
 
 ```bash
-npx @escalated-dev/plugin-runtime --dev --verbose
+php artisan cache:forget escalated.plugin_bridge.manifests
 ```
 
-The `--dev` flag enables source maps and detailed error output. The `--verbose` flag logs every JSON-RPC message to stderr.
+If the admin Plugins page lists the plugin as inactive, activate it there. Then create a ticket: the example plugin writes "New ticket" to the log.
+
+To run the runtime on its own, give it that folder. It reads and writes JSON-RPC messages on stdin and stdout:
+
+```bash
+node build/bin/escalated-plugins.js /path/to/dev-folder
+```
