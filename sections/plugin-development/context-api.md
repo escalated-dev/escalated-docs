@@ -144,7 +144,7 @@ await ctx.tickets.update(123, { status: 'resolved' })
 ```typescript
 const reply = await ctx.replies.find(456)
 const replies = await ctx.replies.query({ ticket_id: 123 })
-await ctx.replies.create({ ticket_id: 123, body: 'Thanks for reaching out!', is_private: false })
+await ctx.replies.create({ ticket_id: 123, body: 'Thanks for reaching out!', is_internal: false })
 ```
 
 ### ctx.contacts

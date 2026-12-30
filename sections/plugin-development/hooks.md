@@ -15,7 +15,7 @@ actions: {
     })
   },
   'ticket.assigned': async (event, ctx) => {
-    ctx.log.info('Ticket assigned', { ticketId: event.id, agentId: event.assignee_id })
+    ctx.log.info('Ticket assigned', { ticketId: event.id, agentId: event.agent_id })
   },
 },
 ```
@@ -85,20 +85,31 @@ Custom hooks must be namespaced with the plugin name prefix (e.g., `jira.*`, `sl
 
 ### Action hooks
 
-| Hook | Event data | Description |
+Every ticket event carries the ticket's fields at the top level and again under `ticket`: `id`, `reference`, `subject` (also as `title`), `description`, `status`, `priority`, `channel`, `ticket_type`, `department_id`, `assigned_to`, `requester_id`, `contact_id`, `metadata`, `created_at` and `updated_at`. The table lists what an event adds.
+
+| Hook | Also contains | Description |
 |------|-----------|-------------|
-| `ticket.created` | `{ id, title, status, priority, contact_id, department_id }` | New ticket submitted |
-| `ticket.assigned` | `{ id, assignee_id, previous_assignee_id }` | Agent assigned or reassigned |
-| `ticket.status_changed` | `{ id, status, previous_status }` | Status transition |
-| `ticket.priority_changed` | `{ id, priority, previous_priority }` | Priority updated |
-| `ticket.resolved` | `{ id, resolved_at }` | Ticket marked resolved |
-| `ticket.closed` | `{ id, closed_at }` | Ticket closed |
-| `ticket.reopened` | `{ id }` | Ticket moved back to active state |
-| `reply.created` | `{ id, ticket_id, author_id, body, is_private }` | Public reply added |
-| `note.created` | `{ id, ticket_id, author_id, body, is_private }` | Internal note added (Laravel and Rails) |
-| `ticket.escalated` | `{ id, rule_id }` | Ticket escalated by automation rule |
-| `sla.warning` | `{ ticket_id, policy_id, deadline }` | Ticket approaching SLA deadline |
-| `sla.breached` | `{ ticket_id, policy_id, breached_at }` | SLA deadline missed |
+| `ticket.created` | | New ticket submitted |
+| `ticket.updated` | | Ticket fields changed |
+| `ticket.assigned` | `agent_id` | Agent assigned or reassigned |
+| `ticket.unassigned` | `previous_agent_id` | Assignment removed |
+| `ticket.status_changed` | `old_status`, `new_status` | Status transition |
+| `ticket.priority_changed` | `old_priority`, `new_priority` | Priority updated |
+| `ticket.department_changed` | `old_department_id`, `new_department_id` | Ticket moved to another department |
+| `ticket.tag_added`, `ticket.tag_removed` | `tag` with `id`, `name`, `slug` | Tag added or removed |
+| `ticket.resolved` | | Ticket marked resolved |
+| `ticket.closed` | | Ticket closed |
+| `ticket.reopened` | | Ticket moved back to active state |
+| `ticket.escalated` | `reason` (not on Rails) | Ticket escalated |
+| `sla.warning` | `type`, `minutes_remaining` (not on Rails) | Ticket approaching an SLA deadline |
+| `sla.breached` | `type` | SLA deadline missed |
+
+Reply events carry the reply's fields at the top level and again under `reply`: `id`, `ticket_id`, `body`, `type`, `is_internal`, `author_id`, `created_at` and `updated_at`. The ticket is under `ticket`.
+
+| Hook | Description |
+|------|-------------|
+| `reply.created` | Public reply added |
+| `note.created` | Internal note added |
 
 ### Filter hooks
 
